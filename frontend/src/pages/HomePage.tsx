@@ -64,7 +64,7 @@ export default function HomePage() {
               Image to Document (OCR)
             </h2>
             <p className="mt-3 text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
-              Upload photos or scans of pages. Review flagged low-confidence words in our side-by-side editor, and download pre-styled Microsoft Word `.docx` documents.
+              Upload photos or scans of pages. Review flagged low-confidence words in our side-by-side editor, and download pre-styled Microsoft Word .docx documents.
             </p>
           </div>
           <div className="mt-8 flex items-center gap-2 text-sm font-bold text-indigo-600 dark:text-indigo-400 group-hover:text-indigo-750 dark:group-hover:text-indigo-300">
