@@ -34,3 +34,44 @@ class ParagraphBlock(BaseModel):
 class DocxExportRequest(BaseModel):
     fontFamily: str = "mangal"
     blocks: list[ParagraphBlock] = Field(default_factory=list)
+
+
+class ProofreadWordIn(BaseModel):
+    word_id: str
+    text: str
+    confidence: float = 0.0
+    line_index: int = 0
+
+
+class ProofreadRequest(BaseModel):
+    full_text: str
+    words: list[ProofreadWordIn] = Field(default_factory=list)
+    languages: str = "hin,eng"
+
+
+class WordSuggestion(BaseModel):
+    word_id: str
+    original: str
+    suggested: str
+    reason: str = ""
+    confidence: float = 0.0
+
+
+class TextEditSuggestion(BaseModel):
+    original: str
+    suggested: str
+    reason: str = ""
+
+
+class ProofreadResponse(BaseModel):
+    provider: str = "gemini"
+    model: str
+    word_suggestions: list[WordSuggestion] = Field(default_factory=list)
+    text_edits: list[TextEditSuggestion] = Field(default_factory=list)
+    summary: str = ""
+
+
+class AgentStatusResponse(BaseModel):
+    enabled: bool
+    provider: str = "gemini"
+    model: str

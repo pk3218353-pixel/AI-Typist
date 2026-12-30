@@ -71,3 +71,44 @@ export interface LocalDocument {
   type: 'ocr' | 'voice';
 }
 
+export interface ProofreadWordIn {
+  word_id: string;
+  text: string;
+  confidence: number;
+  line_index: number;
+}
+
+export interface ProofreadRequest {
+  full_text: string;
+  words: ProofreadWordIn[];
+  languages: string;
+}
+
+export interface WordSuggestion {
+  word_id: string;
+  original: string;
+  suggested: string;
+  reason: string;
+  confidence: number;
+}
+
+export interface TextEditSuggestion {
+  original: string;
+  suggested: string;
+  reason: string;
+}
+
+export interface ProofreadResponse {
+  provider: string;
+  model: string;
+  word_suggestions: WordSuggestion[];
+  text_edits: TextEditSuggestion[];
+  summary: string;
+}
+
+export interface AgentStatusResponse {
+  enabled: boolean;
+  provider: string;
+  model: string;
+}
+

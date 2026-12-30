@@ -10,6 +10,8 @@ export const UncertainWord = Mark.create({
     return {
       wordId: { default: null },
       original: { default: '' },
+      confidence: { default: 0 },
+      lineIndex: { default: 0 },
     };
   },
 

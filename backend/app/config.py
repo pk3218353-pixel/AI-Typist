@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     USE_GOOGLE_VISION: bool = False
     USE_GOOGLE_SPEECH: bool = False
     USE_WHISPER: bool = False
+    USE_GEMINI_PROOFREAD: bool = True
     ENABLE_EASYOCR_FALLBACK: bool = False
 
     # OCR settings
@@ -25,6 +26,8 @@ class Settings(BaseSettings):
     # API keys — loaded from .env, never hardcoded
     GOOGLE_APPLICATION_CREDENTIALS: str | None = None
     OPENAI_API_KEY: str | None = None
+    GEMINI_API_KEY: str | None = None
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
 
     # CORS — comma-separated string or JSON list in .env
     CORS_ORIGINS: str = "http://localhost:5173,http://localhost:3000,https://ai-typist-liard.vercel.app,https://ai-typist.vercel.app"
