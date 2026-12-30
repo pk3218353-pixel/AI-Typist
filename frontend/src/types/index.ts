@@ -112,3 +112,39 @@ export interface AgentStatusResponse {
   model: string;
 }
 
+export interface AgentStep {
+  step: number;
+  action: string;
+  arguments: Record<string, unknown>;
+  result_summary: string;
+  mean_confidence: number | null;
+}
+
+export interface AgentFlaggedSuggestion {
+  text: string;
+  suggested: string;
+  reason: string;
+}
+
+export interface OcrAgentResponse {
+  provider: string;
+  model: string;
+  max_steps: number;
+  steps_used: number;
+  threshold: number;
+  initial_provider: string;
+  initial_mean_confidence: number;
+  initial_low_confidence_count: number;
+  final_provider: string;
+  final_mean_confidence: number;
+  final_low_confidence_count: number;
+  full_text: string;
+  words: OcrWord[];
+  flagged_suggestions: AgentFlaggedSuggestion[];
+  export_ready: boolean;
+  export_font_family: string;
+  export_docx_base64: string | null;
+  summary: string;
+  steps: AgentStep[];
+}
+

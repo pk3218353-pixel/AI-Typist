@@ -20,7 +20,12 @@ class TesseractOCR(OCRProvider):
         if settings.TESSERACT_CMD:
             pytesseract.pytesseract.tesseract_cmd = settings.TESSERACT_CMD
 
-    def extract(self, image_bytes: bytes, languages: list[str]) -> OcrResult:
+    def extract(
+        self,
+        image_bytes: bytes,
+        languages: list[str],
+        psm: int | None = None,
+    ) -> OcrResult:
         try:
             available = pytesseract.get_languages()
         except Exception:
@@ -34,12 +39,17 @@ class TesseractOCR(OCRProvider):
         else:
             lang = settings.OCR_PRIMARY_LANG
 
+        config = f"--psm {int(psm)}" if psm is not None else ""
         image = Image.open(io.BytesIO(image_bytes))
         try:
-            data = pytesseract.image_to_data(image, lang=lang, output_type=Output.DICT)
+            data = pytesseract.image_to_data(
+                image, lang=lang, config=config, output_type=Output.DICT
+            )
         except Exception:
             # Fallback to default or eng if custom language fails
-            data = pytesseract.image_to_data(image, lang="eng", output_type=Output.DICT)
+            data = pytesseract.image_to_data(
+                image, lang="eng", config=config, output_type=Output.DICT
+            )
 
         words: list[OcrWord] = []
         lines: dict[int, list[str]] = {}
