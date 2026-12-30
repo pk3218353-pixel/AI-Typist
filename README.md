@@ -9,6 +9,18 @@ Web-based AI typist application with **Image-to-Document (OCR)**, a **Gemini AI 
 
 ---
 
+## Screenshots
+
+| Home (Light Mode) | Home (Dark Mode) |
+|---|---|
+| ![AI Typist Home — Light Mode](docs/screenshots/home-light.png) | ![AI Typist Home — Dark Mode](docs/screenshots/home-dark.png) |
+
+| Image to Document & Smart AI Agent (`/ocr`) | Voice Typist (`/voice`) |
+|---|---|
+| ![Image to Document with Smart AI Agent](docs/screenshots/ocr-agent.png) | ![Voice Typist](docs/screenshots/voice-typist.png) |
+
+---
+
 ## Features
 
 | Feature | Free (default) | Paid / Optional upgrade (`.env` flag) |
