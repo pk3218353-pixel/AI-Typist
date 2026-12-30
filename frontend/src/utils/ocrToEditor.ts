@@ -47,7 +47,12 @@ export function ocrWordsToTipTapDoc(words: OcrWord[]): TipTapDoc {
       if (word.uncertain) {
         marks.push({
           type: 'uncertainWord',
-          attrs: { wordId: `${lineNum}-${idx}`, original: word.text },
+          attrs: {
+            wordId: `${lineNum}-${idx}`,
+            original: word.text,
+            confidence: word.confidence,
+            lineIndex: lineNum,
+          },
         });
       }
       content.push({

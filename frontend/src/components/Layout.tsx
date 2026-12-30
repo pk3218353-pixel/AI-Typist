@@ -1,5 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
+import { getAgentStatus } from '../api/client';
+
+export interface LayoutOutletContext {
+  aiMode: boolean;
+  aiAvailable: boolean | null;
+}
 
 const navItems = [
   { to: '/', label: 'Home' },
@@ -15,6 +21,74 @@ export default function Layout() {
     if (stored) return stored === 'dark';
     return window.matchMedia('(prefers-color-scheme: dark)').matches;
   });
+  const [aiMode, setAiMode] = useState(() => {
+    const stored = localStorage.getItem('ai_mode');
+    return stored === null ? true : stored === 'true';
+  });
+  const [aiAvailable, setAiAvailable] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    localStorage.setItem('ai_mode', String(aiMode));
+  }, [aiMode]);
+
+  useEffect(() => {
+    let active = true;
+    getAgentStatus()
+      .then((res) => {
+        if (active) setAiAvailable(res.enabled);
+      })
+      .catch(() => {
+        if (active) setAiAvailable(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const aiDotClass = !aiMode
+    ? 'bg-slate-400 dark:bg-slate-600'
+    : aiAvailable === true
+      ? 'bg-emerald-500'
+      : aiAvailable === false
+        ? 'bg-amber-500'
+        : 'bg-indigo-400';
+
+  const aiTitle = !aiMode
+    ? 'AI Mode is off — click to enable'
+    : aiAvailable === true
+      ? 'AI Mode enabled (Gemini ready) — click to turn off'
+      : aiAvailable === false
+        ? 'AI Mode enabled (GEMINI_API_KEY not set on server) — click to turn off'
+        : 'AI Mode enabled — click to turn off';
+
+  const renderAiToggle = (compact = false) => (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={aiMode}
+      onClick={() => setAiMode((prev) => !prev)}
+      title={aiTitle}
+      className={`inline-flex items-center gap-2 rounded-xl border px-3 h-9 text-[11px] font-bold uppercase tracking-wider transition shadow-sm ${
+        aiMode
+          ? 'border-indigo-200 bg-indigo-50/80 text-indigo-700 hover:bg-indigo-100/70 dark:border-indigo-800/80 dark:bg-indigo-950/50 dark:text-indigo-300 dark:hover:bg-indigo-950/80'
+          : 'border-slate-200 bg-slate-50/50 text-slate-500 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-slate-800'
+      }`}
+    >
+      <span className={`h-2 w-2 rounded-full ${aiDotClass}`} />
+      <span>{compact ? 'AI' : aiMode ? 'AI Mode On' : 'AI Mode Off'}</span>
+      <span
+        className={`relative inline-flex h-4 w-7 items-center rounded-full transition-colors ${
+          aiMode ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-700'
+        }`}
+      >
+        <span
+          className={`inline-block h-3 w-3 transform rounded-full bg-white shadow transition-transform ${
+            aiMode ? 'translate-x-3.5' : 'translate-x-0.5'
+          }`}
+        />
+      </span>
+    </button>
+  );
 
   useEffect(() => {
     if (darkMode) {
@@ -67,6 +141,8 @@ export default function Layout() {
                 })}
               </nav>
               
+              {renderAiToggle(false)}
+
               <button
                 type="button"
                 onClick={() => setDarkMode(!darkMode)}
@@ -79,6 +155,8 @@ export default function Layout() {
 
             {/* Mobile Header Actions */}
             <div className="flex md:hidden items-center gap-2">
+              {renderAiToggle(true)}
+
               <button
                 type="button"
                 onClick={() => setDarkMode(!darkMode)}
@@ -133,7 +211,7 @@ export default function Layout() {
       </header>
       
       <main className="relative z-10 mx-auto max-w-6xl px-6 py-10">
-        <Outlet />
+        <Outlet context={{ aiMode, aiAvailable } satisfies LayoutOutletContext} />
       </main>
     </div>
   );

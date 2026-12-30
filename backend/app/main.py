@@ -6,7 +6,7 @@ Registers CORS, OCR routes, and document export routes.
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import routes_document, routes_ocr
+from app.api import routes_agent, routes_document, routes_ocr
 from app.config import settings
 
 app = FastAPI(
@@ -26,6 +26,7 @@ app.add_middleware(
 
 app.include_router(routes_ocr.router, prefix=settings.API_PREFIX)
 app.include_router(routes_document.router, prefix=settings.API_PREFIX)
+app.include_router(routes_agent.router, prefix=settings.API_PREFIX)
 
 
 @app.get("/health")
@@ -36,4 +37,5 @@ def health_check():
         "use_google_vision": settings.USE_GOOGLE_VISION,
         "use_google_speech": settings.USE_GOOGLE_SPEECH,
         "use_whisper": settings.USE_WHISPER,
+        "use_gemini_proofread": settings.USE_GEMINI_PROOFREAD and bool(settings.GEMINI_API_KEY),
     }

@@ -3,7 +3,13 @@
  */
 import axios from 'axios';
 import { API_BASE_URL } from '../config';
-import type { DocxExportPayload, OcrResponse } from '../types';
+import type {
+  AgentStatusResponse,
+  DocxExportPayload,
+  OcrResponse,
+  ProofreadRequest,
+  ProofreadResponse,
+} from '../types';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -37,6 +43,21 @@ export async function exportDocx(payload: DocxExportPayload): Promise<Blob> {
   const { data } = await api.post('/api/document/export-docx', payload, {
     responseType: 'blob',
   });
+  return data;
+}
+
+export async function getAgentStatus(): Promise<AgentStatusResponse> {
+  const { data } = await api.get<AgentStatusResponse>('/api/agent/status', {
+    timeout: 8000,
+  });
+  return data;
+}
+
+/**
+ * Ask the Gemini proofreading agent for suggested OCR fixes (human-in-the-loop).
+ */
+export async function proofreadOcr(payload: ProofreadRequest): Promise<ProofreadResponse> {
+  const { data } = await api.post<ProofreadResponse>('/api/agent/proofread', payload);
   return data;
 }
 

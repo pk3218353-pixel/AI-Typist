@@ -16,3 +16,9 @@ services:
         value: "false"
       - key: PORT
         value: "8000"
+      - key: USE_GEMINI_PROOFREAD
+        value: "true"
+      - key: GEMINI_MODEL
+        value: "gemini-3.5-flash-lite"
+      - key: GEMINI_API_KEY
+        sync: false

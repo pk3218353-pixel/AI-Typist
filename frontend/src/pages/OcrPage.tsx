@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useOutletContext } from 'react-router-dom';
 import type { Editor } from '@tiptap/react';
+import type { LayoutOutletContext } from '../components/Layout';
 
 import axios from 'axios';
 import OcrUpload from '../components/OcrUpload';
@@ -11,6 +12,7 @@ import { editorToDocxPayload } from '../utils/editorExport';
 import { getDocument, saveDocument } from '../utils/storage';
 
 export default function OcrPage() {
+  const { aiMode, aiAvailable } = useOutletContext<LayoutOutletContext>();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [languages, setLanguages] = useState('hin,eng');
@@ -232,6 +234,9 @@ export default function OcrPage() {
               onExport={handleExport}
               exportLabel={exporting ? 'Exporting…' : 'Download .docx'}
               showUncertainPanel
+              aiModeEnabled={aiMode}
+              aiAvailable={aiAvailable}
+              proofreadLanguages={languages}
             />
           </div>
         </div>
