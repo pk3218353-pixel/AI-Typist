@@ -75,3 +75,39 @@ class AgentStatusResponse(BaseModel):
     enabled: bool
     provider: str = "gemini"
     model: str
+
+
+class AgentStepOut(BaseModel):
+    step: int
+    action: str
+    arguments: dict = Field(default_factory=dict)
+    result_summary: str = ""
+    mean_confidence: float | None = None
+
+
+class AgentFlaggedSuggestion(BaseModel):
+    text: str
+    suggested: str = ""
+    reason: str = ""
+
+
+class OcrAgentResponse(BaseModel):
+    provider: str = "gemini"
+    model: str
+    max_steps: int = 5
+    steps_used: int = 0
+    threshold: float
+    initial_provider: str
+    initial_mean_confidence: float
+    initial_low_confidence_count: int
+    final_provider: str
+    final_mean_confidence: float
+    final_low_confidence_count: int
+    full_text: str
+    words: list[OcrWordOut] = Field(default_factory=list)
+    flagged_suggestions: list[AgentFlaggedSuggestion] = Field(default_factory=list)
+    export_ready: bool = False
+    export_font_family: str = "mangal"
+    export_docx_base64: str | None = None
+    summary: str = ""
+    steps: list[AgentStepOut] = Field(default_factory=list)

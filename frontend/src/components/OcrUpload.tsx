@@ -10,6 +10,10 @@ interface OcrUploadProps {
   onLanguagesChange: (value: string) => void;
   preprocess: boolean;
   onPreprocessChange: (value: boolean) => void;
+  useAiAgent?: boolean;
+  onUseAiAgentChange?: (value: boolean) => void;
+  aiModeEnabled?: boolean;
+  aiAvailable?: boolean | null;
 }
 
 const LANGUAGE_PRESETS = [
@@ -28,6 +32,10 @@ export default function OcrUpload({
   onLanguagesChange,
   preprocess,
   onPreprocessChange,
+  useAiAgent = false,
+  onUseAiAgentChange,
+  aiModeEnabled = false,
+  aiAvailable = null,
 }: OcrUploadProps) {
   const [showAdvanced, setShowAdvanced] = useState(false);
 
@@ -92,8 +100,8 @@ export default function OcrUpload({
       </div>
 
       {/* Options Row */}
-      <div className="flex items-center gap-6 border-t border-slate-100 dark:border-slate-800 pt-4">
-        <label className="flex items-center gap-2.5 text-sm font-semibold text-slate-700 dark:text-slate-355 cursor-pointer select-none">
+      <div className="flex flex-wrap items-center gap-6 border-t border-slate-100 dark:border-slate-800 pt-4">
+        <label className="flex items-center gap-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 cursor-pointer select-none">
           <input
             type="checkbox"
             checked={preprocess}
@@ -102,6 +110,25 @@ export default function OcrUpload({
           />
           Auto-preprocess image (improves contrast for scans)
         </label>
+
+        {aiModeEnabled && onUseAiAgentChange && (
+          <label className="flex items-center gap-2.5 text-sm font-semibold text-indigo-700 dark:text-indigo-300 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={useAiAgent}
+              onChange={(e) => onUseAiAgentChange(e.target.checked)}
+              className="h-4 w-4 rounded border-indigo-300 text-indigo-600 focus:ring-indigo-500 dark:border-indigo-700 dark:bg-slate-800"
+            />
+            <span>
+              Smart AI Agent <span className="text-xs font-medium text-indigo-500 dark:text-indigo-400">(image + auto-retry, max 5 steps)</span>
+            </span>
+            {aiAvailable === false && (
+              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+                Key missing
+              </span>
+            )}
+          </label>
+        )}
       </div>
 
       {/* Upload Dropzone */}
@@ -110,7 +137,11 @@ export default function OcrUpload({
           {loading ? '⚙️' : '📸'}
         </span>
         <span className="text-base font-bold text-indigo-950 dark:text-indigo-300">
-          {loading ? 'Processing Document with OCR…' : 'Select or drag document image'}
+          {loading
+            ? useAiAgent && aiModeEnabled
+              ? 'Running AI OCR Agent (up to 5 steps)…'
+              : 'Processing Document with OCR…'
+            : 'Select or drag document image'}
         </span>
         <span className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1">
           Supports PNG, JPG, JPEG (handwritten or typed)

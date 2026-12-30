@@ -6,6 +6,7 @@ import { API_BASE_URL } from '../config';
 import type {
   AgentStatusResponse,
   DocxExportPayload,
+  OcrAgentResponse,
   OcrResponse,
   ProofreadRequest,
   ProofreadResponse,
@@ -58,6 +59,27 @@ export async function getAgentStatus(): Promise<AgentStatusResponse> {
  */
 export async function proofreadOcr(payload: ProofreadRequest): Promise<ProofreadResponse> {
   const { data } = await api.post<ProofreadResponse>('/api/agent/proofread', payload);
+  return data;
+}
+
+/**
+ * Run the multimodal Gemini OCR agent (image + initial OCR + up to 5 tool steps).
+ */
+export async function runOcrAgent(
+  file: File,
+  languages: string,
+  preprocess = false,
+  maxSteps = 5,
+): Promise<OcrAgentResponse> {
+  const form = new FormData();
+  form.append('file', file);
+  form.append('languages', languages);
+  form.append('preprocess', String(preprocess));
+  form.append('max_steps', String(maxSteps));
+
+  const { data } = await api.post<OcrAgentResponse>('/api/agent/ocr-run', form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
   return data;
 }
 
